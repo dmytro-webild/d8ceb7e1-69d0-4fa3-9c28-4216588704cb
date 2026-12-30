@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -139,10 +140,20 @@ const ContactFormPhoto = ({
                 <p className="text-[length:var(--text-label)] uppercase leading-none tracking-[var(--label-tracking)] text-muted-foreground">{labels.message}</p>
                 <textarea required name="message" rows={5} placeholder={placeholders?.message ?? "Tell us what you are building"} className="w-full min-w-0 resize-none rounded-none border border-[color-mix(in_srgb,var(--foreground)_22%,transparent)] bg-[color-mix(in_srgb,var(--foreground)_7%,transparent)] px-[1rem] py-[0.6rem] text-[length:var(--text-body)] text-card-foreground outline-none transition-colors duration-300 placeholder:text-muted-foreground hover:border-[color-mix(in_srgb,var(--foreground)_40%,transparent)] focus:border-accent focus:bg-[color-mix(in_srgb,var(--foreground)_11%,transparent)]" />
               </label>
-              <div className="mt-auto">
+              <div className="mt-auto flex flex-col gap-3">
                 <button type="submit" disabled={form.sent || form.sending} aria-live="polite" className="btn-secondary w-full bg-background">
                   <p className="btn-label">{form.sent ? successText : form.sending ? sendingText : form.failed ? errorText : buttonText}</p>
                 </button>
+                <p className="text-[length:var(--text-small)] leading-[1.35] text-muted-foreground">
+                  See how enquiry details are handled in our{" "}
+                  <Link
+                    to="/en/privacy-policy"
+                    className="text-foreground underline underline-offset-4 transition-colors duration-300 hover:text-accent"
+                  >
+                    Privacy Policy
+                  </Link>
+                  .
+                </p>
               </div>
             </motion.form>
           </motion.div>

@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useEffect, type ErrorInfo, type ReactNode } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
-import { ReactLenis } from 'lenis/react'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { ReactLenis, useLenis } from 'lenis/react'
 import { routes } from './routes'
 import Layout from './components/Layout'
 import { reportRenderStatus } from './components/kit/renderStatus'
@@ -174,12 +174,52 @@ function useExternalLinksNewTab() {
   }, [])
 }
 
+function ScrollManager() {
+  const { pathname, hash } = useLocation()
+  const lenis = useLenis()
+
+  useEffect(() => {
+    if (!hash) {
+      if (lenis) lenis.scrollTo(0, { immediate: true })
+      window.scrollTo(0, 0)
+      return
+    }
+    const id = hash.slice(1)
+    let cancelled = false
+    let attempts = 0
+    const tryScroll = () => {
+      if (cancelled) return
+      const target = document.getElementById(id)
+      if (target) {
+        if (lenis) {
+          const scrollMarginTop = Number.parseFloat(window.getComputedStyle(target).scrollMarginTop) || 0
+          lenis.scrollTo(target, { immediate: true, offset: -scrollMarginTop })
+        } else {
+          target.scrollIntoView({ behavior: 'auto', block: 'start' })
+        }
+        return
+      }
+      if (attempts < 20) {
+        attempts += 1
+        window.setTimeout(tryScroll, 100)
+      }
+    }
+    tryScroll()
+    return () => {
+      cancelled = true
+    }
+  }, [pathname, hash, lenis])
+
+  return null
+}
+
 function App() {
   useWebildSelectionBridge()
   useExternalLinksNewTab()
   useRenderProbe()
   return (
     <ReactLenis root options={{ naiveDimensions: true }}>
+      <ScrollManager />
       <RenderErrorBoundary>
         <Suspense
           fallback={
@@ -195,6 +235,8 @@ function App() {
                 if (!Page) return null
                 return <Route key={route.path} path={route.path} element={<Page />} />
               })}
+              <Route path="/en/privacy-policy.html" element={<Navigate to="/en/privacy-policy" replace />} />
+              <Route path="/en/terms-of-use.html" element={<Navigate to="/en/terms-of-use" replace />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

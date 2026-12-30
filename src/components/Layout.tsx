@@ -1,33 +1,38 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import NavbarPixelBar from "@/components/navbars/NavbarPixelBar";
 import FooterIndexColumns from "@/components/sections/footer/FooterIndexColumns";
 
 export default function Layout() {
+  const { pathname } = useLocation();
+  const isHome = pathname === "/";
+  const sectionHref = (hash: string) => (isHome ? hash : `/${hash}`);
+
   return (
     <div className="relative isolate min-h-svh flex flex-col bg-background text-foreground" data-button="default" data-card="filled" data-pattern="none">
       <header data-webild-section="Header">
         <NavbarPixelBar
           brand="FAMAE Impact"
+          brandHref={isHome ? "#" : "/"}
           navItems={[
             {
               name: "About",
-              href: "#about"
+              href: sectionHref("#about")
             },
             {
               name: "Investment Pillars",
-              href: "#services"
+              href: sectionHref("#services")
             },
             {
               name: "Portfolio",
-              href: "#gallery"
+              href: sectionHref("#gallery")
             },
             {
               name: "Governance",
-              href: "#team"
+              href: sectionHref("#team")
             },
             {
               name: "Contact",
-              href: "#contact"
+              href: sectionHref("#contact")
             }
           ]}
         />
@@ -44,23 +49,23 @@ export default function Layout() {
               links: [
                 {
                   text: "Home",
-                  href: "#hero"
+                  href: isHome ? "#hero" : "/"
                 },
                 {
                   text: "About Us",
-                  href: "#about"
+                  href: sectionHref("#about")
                 },
                 {
                   text: "Growth Pillars",
-                  href: "#services"
+                  href: sectionHref("#services")
                 },
                 {
                   text: "Investor Governance",
-                  href: "#team"
+                  href: sectionHref("#team")
                 },
                 {
                   text: "Introduce Your Business",
-                  href: "#contact"
+                  href: sectionHref("#contact")
                 }
               ]
             },
@@ -69,7 +74,7 @@ export default function Layout() {
               links: [
                 {
                   text: "61 bis Rue Bichat, 75010 Paris, France",
-                  href: "#contact"
+                  href: sectionHref("#contact")
                 },
                 {
                   text: "+33 142061976",
@@ -86,7 +91,11 @@ export default function Layout() {
               links: [
                 {
                   text: "Privacy Policy",
-                  href: "#"
+                  href: "/en/privacy-policy"
+                },
+                {
+                  text: "Terms of Use",
+                  href: "/en/terms-of-use"
                 },
                 {
                   text: "Cookie Policy",

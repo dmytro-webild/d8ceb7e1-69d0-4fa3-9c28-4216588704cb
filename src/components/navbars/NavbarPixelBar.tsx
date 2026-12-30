@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import useMenuDialog from "@/components/kit/useMenuDialog";
 import ScrambleLabel from "@/components/kit/ScrambleLabel";
@@ -9,6 +10,7 @@ type NavItem = { name: string; href: string };
 
 type NavbarPixelBarProps = {
   brand?: string;
+  brandHref?: string;
   logoSrc?: string;
   navItems?: NavItem[];
   menuText?: string;
@@ -19,6 +21,7 @@ const EASE = [0.19, 1, 0.22, 1] as const;
 
 const NavbarPixelBar = ({
   brand = "Northvane",
+  brandHref = "#",
   logoSrc,
   navItems = [
     { name: "About", href: "#about" },
@@ -57,9 +60,15 @@ const NavbarPixelBar = ({
       >
         <div ref={panelRef} className="w-full max-w-[24rem] overflow-hidden rounded-[var(--radius)] bg-card text-card-foreground">
           <div className="relative flex h-[2.5rem] items-center justify-between px-[0.75rem]">
-            <a href="#" className="min-w-0 truncate text-[length:var(--text-body)] uppercase leading-none tracking-[-0.04em] pb-[0.2em] -mb-[0.2em]">
-              {logoSrc ? <img src={logoSrc} alt={brand} loading="eager" decoding="async" className="h-[1.5rem] w-auto max-w-[9rem] object-contain" /> : brand}
-            </a>
+            {brandHref.startsWith("/") ? (
+              <Link to={brandHref} className="min-w-0 truncate text-[length:var(--text-body)] uppercase leading-none tracking-[-0.04em] pb-[0.2em] -mb-[0.2em]">
+                {logoSrc ? <img src={logoSrc} alt={brand} loading="eager" decoding="async" className="h-[1.5rem] w-auto max-w-[9rem] object-contain" /> : brand}
+              </Link>
+            ) : (
+              <a href={brandHref} className="min-w-0 truncate text-[length:var(--text-body)] uppercase leading-none tracking-[-0.04em] pb-[0.2em] -mb-[0.2em]">
+                {logoSrc ? <img src={logoSrc} alt={brand} loading="eager" decoding="async" className="h-[1.5rem] w-auto max-w-[9rem] object-contain" /> : brand}
+              </a>
+            )}
             <div aria-hidden="true" className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 gap-[0.125rem]">
               {Array.from({ length: 5 }, (_, i) => (
                 <motion.div
@@ -91,16 +100,10 @@ const NavbarPixelBar = ({
                 transition={{ duration: reduce ? 0 : 0.7, ease: EASE }}
               >
                 <ul className="flex flex-col px-[0.75rem] pb-[0.75rem] pt-[0.5rem]">
-                  {navItems.map((item, i) => (
-                    <li key={`${i}-${item.href}`} className="relative">
-                      <motion.div
-                        aria-hidden="true"
-                        initial={reduce ? false : { scaleX: 0 }}
-                        animate={{ scaleX: 1 }}
-                        transition={{ duration: 0.9, ease: EASE, delay: 0.05 * i }}
-                        className="absolute inset-x-0 top-0 h-px origin-left bg-border"
-                      />
-                      <a href={item.href} onClick={() => setOpen(false)} className="flex items-baseline justify-between gap-[1rem] py-[0.75rem] transition-colors duration-300 hover:text-accent">
+                  {navItems.map((item, i) => {
+                    const isInternal = item.href.startsWith("/");
+                    const itemContent = (
+                      <>
                         <div className="overflow-hidden pb-[0.15em] -mb-[0.15em]">
                           <motion.p
                             initial={reduce ? false : { y: "100%" }}
@@ -118,9 +121,29 @@ const NavbarPixelBar = ({
                           delay={0.15 + 0.05 * i}
                           className="shrink-0 tabular-nums text-[length:var(--text-label)] uppercase leading-none tracking-[var(--label-tracking)] text-accent"
                         />
-                      </a>
-                    </li>
-                  ))}
+                      </>
+                    );
+                    return (
+                      <li key={`${i}-${item.href}`} className="relative">
+                        <motion.div
+                          aria-hidden="true"
+                          initial={reduce ? false : { scaleX: 0 }}
+                          animate={{ scaleX: 1 }}
+                          transition={{ duration: 0.9, ease: EASE, delay: 0.05 * i }}
+                          className="absolute inset-x-0 top-0 h-px origin-left bg-border"
+                        />
+                        {isInternal ? (
+                          <Link to={item.href} onClick={() => setOpen(false)} className="flex items-baseline justify-between gap-[1rem] py-[0.75rem] transition-colors duration-300 hover:text-accent">
+                            {itemContent}
+                          </Link>
+                        ) : (
+                          <a href={item.href} onClick={() => setOpen(false)} className="flex items-baseline justify-between gap-[1rem] py-[0.75rem] transition-colors duration-300 hover:text-accent">
+                            {itemContent}
+                          </a>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               </motion.div>
             )}
